@@ -1,33 +1,31 @@
-"""The Funniest Text Your Dog Would Send You.
-
-Writes one line (1-160 chars) to entry.txt in MAKEFUN_OUTPUT_DIR
-(fallback /output).
-"""
+"""If the dog could text: a field report from the front window."""
 
 import os
 
-LINE = 'human. the mailman came again. i barked professionally. also you left at 8 and it is now forever. bring chicken.'
+LINE = "human. the mailman came again. i barked professionally. also you left at 8 and it is now forever. bring chicken."
+MAX_LEN = 160
 
 
-def validate(line):
+def sanity(line):
+    problems = []
     if not line.strip():
-        raise ValueError("entry is empty or only whitespace")
+        problems.append("the dog said nothing")
     if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(line) <= 160:
-        raise ValueError("entry must be 1-160 characters, got %d" % len(line))
-    line.encode("utf-8")
-    return line
+        problems.append("contains a newline")
+    if len(line) > MAX_LEN:
+        problems.append(f"{len(line)} chars over the {MAX_LEN} cap")
+    if problems:
+        raise ValueError("; ".join(problems))
+    return len(line)
 
 
-def main():
-    line = validate(LINE.strip())
-    assert 1 <= len(line) <= 160
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(line.rstrip() + "\n")
+def write_entry():
+    sanity(LINE)
+    dest = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(dest, exist_ok=True)
+    with open(os.path.join(dest, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(LINE + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
